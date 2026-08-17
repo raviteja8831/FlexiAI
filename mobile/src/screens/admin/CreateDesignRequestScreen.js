@@ -15,6 +15,8 @@ export default function CreateDesignRequestScreen({ navigation }) {
   const [bookingId, setBookingId] = useState(null);
   const [designerId, setDesignerId] = useState(null);
   const [briefContent, setBriefContent] = useState('');
+  const [mainContent, setMainContent] = useState('');
+  const [subContent, setSubContent] = useState('');
   const [colors_, setColors] = useState([]);
 
   const { data: bookings, isLoading: bookingsLoading } = useQuery({
@@ -27,7 +29,10 @@ export default function CreateDesignRequestScreen({ navigation }) {
   });
 
   const createMut = useMutation({
-    mutationFn: () => designRequestsAPI.create({ booking_id: bookingId, designer_id: designerId, brief_content: briefContent, brief_colors: colors_ }),
+    mutationFn: () => designRequestsAPI.create({
+      booking_id: bookingId, designer_id: designerId, brief_content: briefContent, brief_colors: colors_,
+      main_content: mainContent, sub_content: subContent,
+    }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-design-requests'] });
       qc.invalidateQueries({ queryKey: ['eligible-bookings'] });
@@ -74,15 +79,27 @@ export default function CreateDesignRequestScreen({ navigation }) {
         ))}
       </View>
 
+      <Text style={styles.sectionLabel}>Ad copy — rendered directly on the design</Text>
       <TextInput
-        label="Brief content — what should the design show/say?"
+        label="Main headline"
+        value={mainContent} onChangeText={setMainContent}
+        mode="outlined" style={styles.input}
+      />
+      <TextInput
+        label="Sub text (tagline / details)"
+        value={subContent} onChangeText={setSubContent}
+        mode="outlined" style={styles.input}
+      />
+
+      <TextInput
+        label="Notes for the designer (not rendered, just guidance)"
         value={briefContent} onChangeText={setBriefContent}
-        mode="outlined" multiline numberOfLines={4} style={styles.input}
+        mode="outlined" multiline numberOfLines={3} style={styles.input}
       />
 
       <Button
         mode="contained" buttonColor={accent} style={styles.submitBtn}
-        disabled={!bookingId || !briefContent.trim() || createMut.isPending}
+        disabled={!bookingId || !mainContent.trim() || createMut.isPending}
         loading={createMut.isPending}
         onPress={() => createMut.mutate()}
       >

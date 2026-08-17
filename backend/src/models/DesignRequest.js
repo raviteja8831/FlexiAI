@@ -9,6 +9,8 @@ const DesignRequest = sequelize.define('DesignRequest', {
   designer_id: { type: DataTypes.INTEGER },
   brief_content: { type: DataTypes.TEXT },
   brief_colors: { type: DataTypes.JSON, defaultValue: [] },
+  main_content: { type: DataTypes.STRING(200) },
+  sub_content: { type: DataTypes.STRING(300) },
   status: {
     type: DataTypes.ENUM('assigned', 'samples_submitted', 'sample_selected', 'customer_approved', 'customer_rejected', 'deployed'),
     defaultValue: 'assigned',

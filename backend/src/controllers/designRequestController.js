@@ -7,6 +7,8 @@ const DesignRequest = require('../models/DesignRequest');
 const DesignAsset = require('../models/DesignAsset');
 const Booking = require('../models/Booking');
 const OwnerPlace = require('../models/OwnerPlace');
+const PlaceImage = require('../models/PlaceImage');
+const FlexieType = require('../models/FlexieType');
 const User = require('../models/User');
 const { notify } = require('../services/notification.service');
 
@@ -25,7 +27,10 @@ exports.upload = multer({ storage, fileFilter: (req, file, cb) => cb(null, file.
 
 const FULL_INCLUDE = [
   { model: Booking, as: 'booking' },
-  { model: OwnerPlace, as: 'place', attributes: ['id', 'title', 'owner_id'] },
+  {
+    model: OwnerPlace, as: 'place', attributes: ['id', 'title', 'owner_id', 'specs', 'flexie_type_id'],
+    include: [{ model: FlexieType, as: 'flexieType', attributes: ['id', 'name', 'spec_template'] }],
+  },
   { model: User, as: 'admin', attributes: ['id', 'name'] },
   { model: User, as: 'designer', attributes: ['id', 'name', 'phone'] },
   { model: DesignAsset, as: 'assets', separate: true, order: [['created_at', 'DESC']] },
@@ -60,7 +65,7 @@ exports.getEligibleBookings = async (req, res) => {
 };
 
 exports.create = async (req, res) => {
-  const { booking_id, designer_id, brief_content, brief_colors } = req.body;
+  const { booking_id, designer_id, brief_content, brief_colors, main_content, sub_content } = req.body;
   try {
     const booking = await Booking.findByPk(booking_id);
     if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
@@ -72,7 +77,7 @@ exports.create = async (req, res) => {
 
     const dr = await DesignRequest.create({
       booking_id, place_id: booking.place_id, admin_id: req.user.id, designer_id: designer_id || null,
-      brief_content, brief_colors: brief_colors || [], status: 'assigned',
+      brief_content, brief_colors: brief_colors || [], main_content, sub_content, status: 'assigned',
     });
 
     if (designer) {
@@ -147,8 +152,14 @@ exports.uploadAsset = async (req, res) => {
     const thumbFilename = `thumb_${path.basename(req.file.filename, path.extname(req.file.filename))}.jpg`;
     await sharp(req.file.path).resize(400, 300, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(path.join(thumbDir, thumbFilename));
 
+    const requestedSlot = req.body.slot;
+    const slot = role === 'brief_photo' && ['main_photo', 'sub_photo', 'logo'].includes(requestedSlot) ? requestedSlot : null;
+    // A slot is one-per-request (e.g. only one "logo") — uploading a new one for an
+    // already-filled slot replaces it rather than leaving stale duplicates behind.
+    if (slot) await DesignAsset.destroy({ where: { design_request_id: dr.id, role: 'brief_photo', slot } });
+
     const asset = await DesignAsset.create({
-      design_request_id: dr.id, uploaded_by: req.user.id, role,
+      design_request_id: dr.id, uploaded_by: req.user.id, role, slot,
       image_url: `/uploads/${req.file.filename}`, thumbnail_url: `/uploads/thumbs/${thumbFilename}`,
       notes: req.body.notes || null,
     });
@@ -231,6 +242,18 @@ exports.deploy = async (req, res) => {
     if (dr.status !== 'customer_approved') return res.status(400).json({ success: false, message: 'Design must be customer-approved before deploying' });
 
     await dr.update({ status: 'deployed', deployed_at: new Date() });
+
+    // The now-live design becomes part of the place's own photo gallery — customers
+    // browsing later see what's actually on the board, not just the owner's original photos.
+    const selectedSample = (dr.assets || []).find((a) => a.role === 'sample' && a.is_selected);
+    if (selectedSample) {
+      const existingCount = await PlaceImage.count({ where: { place_id: dr.place_id } });
+      await PlaceImage.create({
+        place_id: dr.place_id, image_url: selectedSample.image_url, thumbnail_url: selectedSample.thumbnail_url,
+        is_primary: false, display_order: existingCount,
+      });
+    }
+
     const io = req.app.get('io');
     const recipients = [dr.booking.customer_id, dr.place.owner_id, dr.designer_id].filter(Boolean);
     await Promise.all(recipients.map((id) => notify(io, id, 'design_deployed', { place_title: dr.place.title }, { type: 'design', id: dr.id })));
