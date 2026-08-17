@@ -1,0 +1,47 @@
+{
+  "http": {
+    "400": "Invalid input — please check your details.",
+    "401": "Session expired — please login again.",
+    "403": "You don't have permission for this action.",
+    "404": "Information not found.",
+    "409": "Already exists — use a different value.",
+    "422": "Please fill in all required fields.",
+    "429": "Too many attempts — please wait a minute.",
+    "500": "Something went wrong on our end. Please try again.",
+    "502": "Service unavailable — please try again later.",
+    "503": "Under maintenance — please try again soon."
+  },
+  "network": {
+    "ERR_NETWORK":   "Cannot reach server. Is the backend running?",
+    "ECONNABORTED":  "Request timed out. Please try again.",
+    "NETWORK_ERROR": "No internet connection. Please check your network."
+  },
+  "api": {
+    "Invalid OTP":                     "Wrong OTP — please try again.",
+    "OTP expired. Request a new one.": "OTP expired — tap Resend OTP.",
+    "Invalid credentials":             "Wrong phone number or password.",
+    "Phone not registered":            "Number not registered — please sign up.",
+    "No token provided":               "Please login to continue.",
+    "Invalid token":                   "Session expired — please login again.",
+    "Failed to send OTP":              "Could not send OTP — check your number.",
+    "Name required":                   "Please enter your name.",
+    "Place not found":                 "Listing not found or access denied.",
+    "Booking not found":               "Booking not found or access denied."
+  },
+  "validation": {
+    "name":     "Please enter your full name.",
+    "phone":    "Enter a valid 10-digit mobile number.",
+    "password": "Password must be at least 6 characters."
+  },
+  "success": {
+    "otpSent":        "OTP sent to your number.",
+    "login":          "Welcome back!",
+    "profileSetup":   "Profile saved! Welcome to FlexieAI 🪧",
+    "profileUpdated": "Profile updated successfully.",
+    "passwordChanged":"Password changed successfully."
+  },
+  "warning": {
+    "locationDenied": "Location permission denied — tap map to set location manually.",
+    "cameraDenied":   "Camera permission denied — go to Settings to enable."
+  }
+}

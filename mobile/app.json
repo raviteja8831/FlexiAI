@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "FlexieAI",
+    "slug": "flexie-ai",
+    "version": "1.0.0",
+    "scheme": "flexieai",
+    "orientation": "portrait",
+    "platforms": ["ios", "android", "web"],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icon.png"
+    },
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1967D2"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.flexieAI.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "FlexieAI needs your location to help you pin your advertising space and find nearby listings.",
+        "NSLocationAlwaysUsageDescription": "FlexieAI needs your location for accurate place search.",
+        "NSCameraUsageDescription": "FlexieAI needs camera access to photograph advertising spaces.",
+        "NSPhotoLibraryUsageDescription": "FlexieAI needs photo library access to upload place photos."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1967D2"
+      },
+      "package": "com.flexieAI.app",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCJT87ZYDqm6bVLxRsg4Zde87HyefUfASQ"
+        }
+      }
+    },
+    "plugins": [
+      "expo-location",
+      "expo-image-picker"
+    ],
+    "config": {
+      "googleMaps": {
+        "apiKey": "AIzaSyCJT87ZYDqm6bVLxRsg4Zde87HyefUfASQ"
+      }
+    },
+    "extra": {
+      "googleMapsApiKey": "AIzaSyCJT87ZYDqm6bVLxRsg4Zde87HyefUfASQ"
+    }
+  }
+}

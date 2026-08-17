@@ -1,0 +1,18 @@
+node_modules/
+.env
+.env.local
+
+# Backend
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Mobile / Expo
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
